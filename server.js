@@ -1,27 +1,58 @@
 // server.js
 
 import { createServer } from "node:http";
+import { sendJson } from "./lib/send-json.js"; 
+import { getBalance } from "./functions/balance.js";
 
 const PORT = 3000;
 
+
 const server = createServer((req, res) => {
-  console.log(req.method, req.url);
 
-  if (req.url === "/") {
-    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Bienvenue sur l'API du relevé bancaire");
+  // 1. Vérifier la méthode HTTP
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+
+    sendJson(res, 405, {
+      error: 'Méthode non autorisée'
+    });
+
     return;
   }
 
-  if (req.url === "/health") {
-    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("OK");
+  // 2. Route health
+  if (req.url === '/health') {
+    sendJson(res, 200, {
+      status: 'ok'
+    });
+
     return;
   }
 
-  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("Page introuvable");
+  // 3. Route transactions
+  if (req.url === '/transactions') {
+    sendJson(res, 200, transactions);
+
+    return;
+  }
+
+  // 4. Route balance
+  if (req.url === '/balance') {
+    sendJson(res, 200, {
+      balance: getBalance()
+    });
+
+    return;
+  }
+
+  // 5. Route inconnue
+  sendJson(res, 404, {
+    error: 'Route introuvable'
+  });
+
 });
+
+
 
 server.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
