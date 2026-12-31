@@ -7,6 +7,8 @@ import { filterByCategory, findById } from "./functions/search.js";
 import { getTransactionErrors } from "./functions/validation.js";
 import { readJsonBody } from "./lib/read-json-body.js";
 import { sendJson } from "./lib/send-json.js";
+import { renderReport } from "./functions/report.js";
+
 
 const PORT = 3000;
 const TRANSACTION_PATH = "/transactions/";
@@ -44,6 +46,7 @@ const createTransaction = (res, body) => {
 
 const server = createServer((req, res) => {
   console.log(req.method, req.url);
+  console.log("Accept:",  req.headers.accept);
 
   // pathname contient le chemin sans les paramètres : /transactions?category=courses → /transactions
   const url = new URL(`http://localhost${req.url}`);
@@ -100,9 +103,19 @@ const server = createServer((req, res) => {
   }
 
   if (pathname === "/balance") {
-    sendJson(res, 200, { balance: getBalance(transactions) });
+  res.setHeader("Vary", "Accept");
+
+  if ((req.headers.accept ?? "").includes("text/html")) {
+    res.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+    });
+    res.end(renderReport(transactions));
     return;
   }
+
+  sendJson(res, 200, { balance: getBalance(transactions) });
+  return;
+}
 
   sendJson(res, 404, { error: "Route introuvable" });
 });
