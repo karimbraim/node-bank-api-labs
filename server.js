@@ -3,6 +3,7 @@
 import { createServer } from "node:http";
 import { sendJson } from "./lib/send-json.js"; 
 import { getBalance } from "./functions/balance.js";
+import { transactions } from "./data/transactions.js";
 
 const PORT = 3000;
 
@@ -39,7 +40,7 @@ const server = createServer((req, res) => {
   // 4. Route balance
   if (req.url === '/balance') {
     sendJson(res, 200, {
-      balance: getBalance()
+      balance: getBalance(transactions)
     });
 
     return;
